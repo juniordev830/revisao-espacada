@@ -79,7 +79,9 @@ fun runDeckCli(args: List<String>) {
             val day = LocalDate.parse(values[0])
             val limit = values.getOrNull(1)?.toInt() ?: 100
             val cards = deck.due(day, limit)
-            println("Revisões pendentes: " + cards.size)
+            val total = deck.dueCount(day)
+            println("Revisões pendentes: " + total)
+            if (cards.size < total) println("Exibindo: " + cards.size + " de " + total)
             cards.forEach(::show)
         }
         "plan" -> {
