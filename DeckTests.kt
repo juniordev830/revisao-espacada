@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.time.LocalDate
@@ -174,6 +176,35 @@ fun runDeckTests() {
         ))
         check(DeckStore.load(cliFile).find("card1").reviewCount == 1)
         runDeckCli(listOf(cliFile.toString(), "due", "2026-11-09"))
+        val largerDeck = DeckStore.load(cliFile)
+        largerDeck.add("atrasado", "Pergunta A", "Resposta A", LocalDate.parse("2026-11-07"))
+        largerDeck.add("futuro", "Pergunta B", "Resposta B", LocalDate.parse("2026-11-30"))
+        DeckStore.save(cliFile, largerDeck)
+        val beforeList = Files.readAllBytes(cliFile)
+        fun dueOutput(limit: String): List<String> {
+            val buffer = ByteArrayOutputStream()
+            val before = System.out
+            try {
+                PrintStream(buffer, true, Charsets.UTF_8).use {
+                    System.setOut(it)
+                    runDeckCli(listOf(cliFile.toString(), "due", "2026-11-09", limit))
+                }
+            } finally {
+                System.setOut(before)
+            }
+            return buffer.toString(Charsets.UTF_8).trimEnd().lines()
+        }
+        val limited = dueOutput("1")
+        check(limited[0] == "Revisões pendentes: 2")
+        check(limited[1] == "Exibindo: 1 de 2")
+        check(limited.size == 3 && limited[2].startsWith("atrasado |"))
+        val allDue = dueOutput("2")
+        check(allDue.size == 3 && allDue[0] == "Revisões pendentes: 2")
+        check(allDue.none { it.startsWith("futuro |") || it.startsWith("Exibindo:") })
+        check(beforeList.contentEquals(Files.readAllBytes(cliFile)))
+        largerDeck.remove("atrasado")
+        largerDeck.remove("futuro")
+        DeckStore.save(cliFile, largerDeck)
         runDeckCli(listOf(cliFile.toString(), "stats", "2026-11-09"))
         runDeckCli(listOf(cliFile.toString(), "plan", "2026-11-09", "3"))
         failure { runDeckCli(listOf(cliFile.toString(), "plan", "2026-11-09", "32")) }

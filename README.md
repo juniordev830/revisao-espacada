@@ -40,6 +40,8 @@ java -jar app.jar --deck baralho.local.tsv list
 java -jar app.jar --deck baralho.local.tsv remove cartao-2
 ```
 
+`due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho.
+
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.
 
 ## Compatibilidade com o programa original

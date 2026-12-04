@@ -93,6 +93,8 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
         return updated
     }
 
+    fun dueCount(today: LocalDate): Int = cards.values.count { !it.dueOn.isAfter(today) }
+
     fun due(today: LocalDate, limit: Int = 100): List<StudyItem> {
         require(limit in 1..1000) { "Limite precisa ficar entre 1 e 1000" }
         return all().asSequence()
@@ -133,7 +135,7 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
         val entries = all()
         return DeckStats(
             total = entries.size,
-            due = entries.count { !it.dueOn.isAfter(today) },
+            due = dueCount(today),
             learning = entries.count { it.card.streak < 3 },
             mastered = entries.count { it.card.streak >= 3 },
             reviewCount = entries.sumOf { it.reviewCount.toLong() }
