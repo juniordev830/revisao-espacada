@@ -25,7 +25,7 @@ fun runDeckCli(args: List<String>) {
     val path = Path.of(args[0])
     val command = args[1]
     val values = args.drop(2)
-    val deck = DeckStore.load(path)
+    val deck by lazy { DeckStore.load(path) }
 
     fun required(count: Int) {
         require(values.size == count) {
@@ -45,23 +45,20 @@ fun runDeckCli(args: List<String>) {
     when (command) {
         "add" -> {
             required(4)
-            val item = deck.add(
-                values[0], values[1], values[2], LocalDate.parse(values[3])
-            )
-            DeckStore.save(path, deck)
+            val day = LocalDate.parse(values[3])
+            val item = DeckStore.update(path) { it.add(values[0], values[1], values[2], day) }
             println("Cartão criado: " + item.id)
         }
         "edit" -> {
             required(3)
-            val item = deck.edit(values[0], values[1], values[2])
-            DeckStore.save(path, deck)
+            val item = DeckStore.update(path) { it.edit(values[0], values[1], values[2]) }
             println("Cartão atualizado: " + item.id)
         }
         "review" -> {
             required(3)
             val grade = values[1].toInt()
-            val item = deck.answer(values[0], grade, LocalDate.parse(values[2]))
-            DeckStore.save(path, deck)
+            val day = LocalDate.parse(values[2])
+            val item = DeckStore.update(path) { it.answer(values[0], grade, day) }
             println(
                 "Revisão registrada: " + item.id +
                     " | próxima=" + item.dueOn +
@@ -70,8 +67,7 @@ fun runDeckCli(args: List<String>) {
         }
         "remove" -> {
             required(1)
-            val deleted = deck.remove(values[0])
-            DeckStore.save(path, deck)
+            val deleted = DeckStore.update(path) { it.remove(values[0]) }
             println("Cartão excluído: " + deleted.id)
         }
         "due" -> {

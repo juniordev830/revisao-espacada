@@ -41,3 +41,6 @@ jobs:
           assert bad.returncode == 2 and not bad.stdout
           print("3 cenários CLI OK")
           PY
+
+      - name: Verificar gravações concorrentes no baralho
+        run: python3 tests/concurrent_cli.py
