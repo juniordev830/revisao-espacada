@@ -42,6 +42,8 @@ java -jar app.jar --deck baralho.local.tsv remove cartao-2
 
 `due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho.
 
+Escritas simultâneas de comandos desta versão são serializadas no disco local. O arquivo auxiliar `*.gx-deck.lock` não guarda cartões e deve ficar ao lado do TSV enquanto o baralho estiver em uso. Veja o [escopo e as verificações](docs/SPEC-ESCRITAS-CONCORRENTES.md).
+
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.
 
 ## Compatibilidade com o programa original

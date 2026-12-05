@@ -1,10 +1,13 @@
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Base64
@@ -258,6 +261,31 @@ object DeckStore {
             val bytes = input.readNBytes(MAX_BYTES + 1)
             require(bytes.size <= MAX_BYTES) { "Baralho ultrapassa 1 MB" }
             return parse(decodeUtf8(bytes))
+        }
+    }
+
+    // Lock the stable sidecar, not the TSV inode replaced by save().
+    @Synchronized
+    fun <T> update(path: Path, action: (StudyDeck) -> T): T {
+        val absolute = path.toAbsolutePath()
+        val name = absolute.fileName?.toString() ?: error("Nome de baralho inválido")
+        val parent = absolute.parent ?: error("Diretório de baralho inválido")
+        val suffix = ".gx-deck.lock"
+        require(!name.endsWith(suffix, ignoreCase = true)) { "Nome de baralho reservado" }
+        Files.createDirectories(parent)
+        val canonicalParent = parent.toRealPath()
+        val deckPath = canonicalParent.resolve(name)
+        val lockPath = canonicalParent.resolve(name + suffix)
+        FileChannel.open(
+            lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS
+        ).use { channel ->
+            channel.lock().use {
+                require(!Files.isSymbolicLink(deckPath)) { "Use o caminho real do baralho para gravar" }
+                val deck = load(deckPath)
+                val result = action(deck)
+                save(deckPath, deck)
+                return result
+            }
         }
     }
 

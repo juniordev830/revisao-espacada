@@ -213,6 +213,7 @@ fun runDeckTests() {
         check(DeckStore.load(cliFile).all().isEmpty())
     } finally {
         Files.deleteIfExists(cliFile)
+        Files.deleteIfExists(cliDirectory.resolve("deck.tsv.gx-deck.lock"))
         Files.deleteIfExists(cliDirectory)
     }
 
