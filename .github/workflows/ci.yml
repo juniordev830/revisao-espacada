@@ -42,5 +42,8 @@ jobs:
           print("3 cenários CLI OK")
           PY
 
+      - name: Verificar exportação de pendências
+        run: python3 tests/due_cli.py
+
       - name: Verificar gravações concorrentes no baralho
         run: python3 tests/concurrent_cli.py
