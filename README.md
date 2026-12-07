@@ -9,7 +9,7 @@ Ferramenta de estudo baseada em repetição espaçada com algoritmo de revisão 
 - Criação, edição, consulta e exclusão de cartões de pergunta e resposta.
 - Revisão por nota de 0 a 5, reaproveitando o algoritmo original de intervalo, sequência e facilidade.
 - Listagem de cartões vencidos ou previstos para o dia, ordenados pela data da próxima revisão.
-- Busca textual por identificador, pergunta ou resposta.
+- Busca textual por identificador, pergunta ou resposta, sem distinguir acentos latinos nos textos.
 - Estatísticas de cartões pendentes, em aprendizagem, dominados e revisões acumuladas.
 - Armazenamento local em arquivo TSV versionado, com codificação Base64 URL-safe para textos multilinha.
 - Gravação por arquivo temporário e substituição, reduzindo o risco de arquivos incompletos.
@@ -40,6 +40,11 @@ java -jar app.jar --deck baralho.local.tsv edit cartao-2 "Como verificar o statu
 java -jar app.jar --deck baralho.local.tsv list
 java -jar app.jar --deck baralho.local.tsv remove cartao-2
 ```
+
+Em `search`, pesquisar `ORACAO` encontra “oração” na pergunta ou na resposta.
+A saída mantém a grafia original e não imprime a resposta. A busca pelo
+identificador continua sem distinguir caixa e não remove acentos da consulta.
+Veja os [critérios](docs/SPEC-BUSCA-ACENTOS.md).
 
 `show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. As listagens continuam sem revelar a resposta.
 
