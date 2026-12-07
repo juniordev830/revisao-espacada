@@ -43,7 +43,7 @@ java -jar app.jar --deck baralho.local.tsv remove cartao-2
 
 `show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. As listagens continuam sem revelar a resposta.
 
-`due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho.
+`due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho. Para usar o resultado em scripts, acrescente `--tsv` ao final: `due 2026-11-08 10 --tsv`. A saída contém somente o cabeçalho e as colunas `cartao` (ID) e `proxima_revisao` (data), sem perguntas ou respostas. O limite e a ordenação são os mesmos; se não houver pendências, sai apenas o cabeçalho.
 
 Escritas simultâneas de comandos desta versão são serializadas no disco local. O arquivo auxiliar `*.gx-deck.lock` não guarda cartões e deve ficar ao lado do TSV enquanto o baralho estiver em uso. Veja o [escopo e as verificações](docs/SPEC-ESCRITAS-CONCORRENTES.md).
 
