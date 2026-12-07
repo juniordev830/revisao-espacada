@@ -10,6 +10,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
+  java -jar app.jar --deck ARQUIVO show ID
   java -jar app.jar --deck ARQUIVO list
   java -jar app.jar --deck ARQUIVO remove ID
 
@@ -33,7 +34,7 @@ fun runDeckCli(args: List<String>) {
         }
     }
 
-    fun show(item: StudyItem) {
+    fun showSummary(item: StudyItem) {
         println(
             item.id + " | " + item.question.replace("\n", " ") +
                 " | próxima=" + item.dueOn +
@@ -78,7 +79,7 @@ fun runDeckCli(args: List<String>) {
             val total = deck.dueCount(day)
             println("Revisões pendentes: " + total)
             if (cards.size < total) println("Exibindo: " + cards.size + " de " + total)
-            cards.forEach(::show)
+            cards.forEach(::showSummary)
         }
         "plan" -> {
             require(values.size in 1..2) { "Uso: plan AAAA-MM-DD [DIAS]" }
@@ -92,7 +93,7 @@ fun runDeckCli(args: List<String>) {
             required(1)
             val matches = deck.search(values[0])
             println("Encontrados: " + matches.size)
-            matches.forEach(::show)
+            matches.forEach(::showSummary)
         }
         "stats" -> {
             required(1)
@@ -104,11 +105,22 @@ fun runDeckCli(args: List<String>) {
             println("Revisões registradas: " + result.reviewCount)
             println("Próxima data: " + (result.nextDue?.toString() ?: "nenhuma"))
         }
+        "show" -> {
+            required(1)
+            val item = deck.find(values[0])
+            fun display(text: String) = text.replace("\r\n", "\n").replace('\r', '\n')
+            println("Cartão: " + item.id)
+            println("Pergunta:")
+            println(display(item.question))
+            println("Resposta:")
+            println(display(item.answer))
+            println("Próxima revisão: " + item.dueOn)
+        }
         "list" -> {
             required(0)
             val cards = deck.all()
             println("Total de cartões: " + cards.size)
-            cards.forEach(::show)
+            cards.forEach(::showSummary)
         }
         else -> throw IllegalArgumentException("Comando desconhecido: " + command)
     }

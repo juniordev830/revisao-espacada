@@ -181,26 +181,33 @@ fun runDeckTests() {
         largerDeck.add("futuro", "Pergunta B", "Resposta B", LocalDate.parse("2026-11-30"))
         DeckStore.save(cliFile, largerDeck)
         val beforeList = Files.readAllBytes(cliFile)
-        fun dueOutput(limit: String): List<String> {
+        fun cliOutput(vararg args: String): List<String> {
             val buffer = ByteArrayOutputStream()
             val before = System.out
             try {
                 PrintStream(buffer, true, Charsets.UTF_8).use {
                     System.setOut(it)
-                    runDeckCli(listOf(cliFile.toString(), "due", "2026-11-09", limit))
+                    runDeckCli(listOf(cliFile.toString(), *args))
                 }
             } finally {
                 System.setOut(before)
             }
             return buffer.toString(Charsets.UTF_8).trimEnd().lines()
         }
-        val limited = dueOutput("1")
+        val limited = cliOutput("due", "2026-11-09", "1")
         check(limited[0] == "Revisões pendentes: 2")
         check(limited[1] == "Exibindo: 1 de 2")
         check(limited.size == 3 && limited[2].startsWith("atrasado |"))
-        val allDue = dueOutput("2")
+        val allDue = cliOutput("due", "2026-11-09", "2")
         check(allDue.size == 3 && allDue[0] == "Revisões pendentes: 2")
         check(allDue.none { it.startsWith("futuro |") || it.startsWith("Exibindo:") })
+        check(cliOutput("show", "card1") == listOf(
+            "Cartão: card1", "Pergunta:", "O que é uma API?", "Resposta:",
+            "Interface de programação", "Próxima revisão: 2026-11-09"
+        ))
+        check((allDue + cliOutput("list") + cliOutput("search", "API"))
+            .none { it.contains("Interface de programação") })
+        failure { cliOutput("show", "inexistente") }
         check(beforeList.contentEquals(Files.readAllBytes(cliFile)))
         largerDeck.remove("atrasado")
         largerDeck.remove("futuro")

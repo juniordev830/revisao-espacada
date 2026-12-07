@@ -32,6 +32,7 @@ Com conteúdo fictício:
 java -jar app.jar --deck baralho.local.tsv add cartao-1 "O que é uma API?" "Interface de programação" 2026-11-08
 java -jar app.jar --deck baralho.local.tsv add cartao-2 "O que faz git status?" "Mostra alterações no repositório" 2026-11-08
 java -jar app.jar --deck baralho.local.tsv due 2026-11-08
+java -jar app.jar --deck baralho.local.tsv show cartao-1
 java -jar app.jar --deck baralho.local.tsv review cartao-1 5 2026-11-08
 java -jar app.jar --deck baralho.local.tsv stats 2026-11-09
 java -jar app.jar --deck baralho.local.tsv search API
@@ -39,6 +40,8 @@ java -jar app.jar --deck baralho.local.tsv edit cartao-2 "Como verificar o statu
 java -jar app.jar --deck baralho.local.tsv list
 java -jar app.jar --deck baralho.local.tsv remove cartao-2
 ```
+
+`show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. As listagens continuam sem revelar a resposta.
 
 `due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho.
 
