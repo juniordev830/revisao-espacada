@@ -42,6 +42,9 @@ jobs:
           print("3 cenários CLI OK")
           PY
 
+      - name: Verificar busca de cartões
+        run: python3 tests/search_cli.py
+
       - name: Verificar exportação de pendências
         run: python3 tests/due_cli.py
 

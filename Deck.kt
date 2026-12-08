@@ -8,6 +8,7 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
+import java.text.Normalizer
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Base64
@@ -36,6 +37,13 @@ data class DeckStats(
 
 /** Expected review load, not a notification or an automatic reschedule. */
 data class DailyReviewLoad(val day: LocalDate, val count: Int)
+
+private val latinMarks = Regex("(\\p{IsLatin})\\p{M}+")
+
+private fun foldLatinAccents(text: String): String {
+    val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
+    return Normalizer.normalize(latinMarks.replace(decomposed, "$1"), Normalizer.Form.NFC)
+}
 
 class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
     private val cards = mutableMapOf<String, StudyItem>()
@@ -127,10 +135,11 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
         require(query.length <= 100) { "Consulta longa demais" }
         val needle = query.trim()
         if (needle.isEmpty()) return all()
+        val textNeedle = foldLatinAccents(needle)
         return all().filter {
             it.id.contains(needle, ignoreCase = true) ||
-                it.question.contains(needle, ignoreCase = true) ||
-                it.answer.contains(needle, ignoreCase = true)
+                foldLatinAccents(it.question).contains(textNeedle, ignoreCase = true) ||
+                foldLatinAccents(it.answer).contains(textNeedle, ignoreCase = true)
         }
     }
 
