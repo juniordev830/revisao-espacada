@@ -50,3 +50,6 @@ jobs:
 
       - name: Verificar gravações concorrentes no baralho
         run: python3 tests/concurrent_cli.py
+
+      - name: Verificar confirmação de revisão pela contagem
+        run: python3 tests/review_guard_cli.py

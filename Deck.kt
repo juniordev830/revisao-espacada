@@ -87,9 +87,20 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
     fun remove(id: String): StudyItem =
         cards.remove(id) ?: throw NoSuchElementException("Cartão inexistente: " + id)
 
-    fun answer(id: String, grade: Int, today: LocalDate): StudyItem {
+    fun answer(id: String, grade: Int, today: LocalDate): StudyItem =
+        recordAnswer(id, grade, today, expectedReviewCount = null)
+
+    fun answer(id: String, grade: Int, today: LocalDate, expectedReviewCount: Int): StudyItem {
+        require(expectedReviewCount >= 0) { "Informe uma contagem de revisões não negativa" }
+        return recordAnswer(id, grade, today, expectedReviewCount)
+    }
+
+    private fun recordAnswer(id: String, grade: Int, today: LocalDate, expectedReviewCount: Int?): StudyItem {
         val original = find(id)
         require(grade in 0..5) { "Nota deve ficar entre 0 e 5" }
+        check(expectedReviewCount == null || original.reviewCount == expectedReviewCount) {
+            "Total de revisões mudou (esperadas: $expectedReviewCount; atuais: ${original.reviewCount})"
+        }
         require(original.lastReviewedOn == null || !today.isBefore(original.lastReviewedOn)) {
             "Revisões precisam respeitar a ordem cronológica"
         }

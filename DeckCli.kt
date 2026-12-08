@@ -5,7 +5,7 @@ private const val DECK_HELP = """
 Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO add ID "PERGUNTA" "RESPOSTA" AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
-  java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD
+  java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--tsv]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS]
   java -jar app.jar --deck ARQUIVO search "TERMO"
@@ -56,10 +56,20 @@ fun runDeckCli(args: List<String>) {
             println("Cartão atualizado: " + item.id)
         }
         "review" -> {
-            required(3)
+            require(values.size == 3 || (values.size == 5 && values[3] == "--if-review-count")) {
+                "Use review ID NOTA AAAA-MM-DD [--if-review-count N]"
+            }
             val grade = values[1].toInt()
             val day = LocalDate.parse(values[2])
-            val item = DeckStore.update(path) { it.answer(values[0], grade, day) }
+            val expected = values.getOrNull(4)?.let { input ->
+                val count = input.toIntOrNull()
+                require(count != null && count >= 0) { "Informe uma contagem de revisões não negativa" }
+                count
+            }
+            val item = DeckStore.update(path) {
+                if (expected == null) it.answer(values[0], grade, day)
+                else it.answer(values[0], grade, day, expected)
+            }
             println(
                 "Revisão registrada: " + item.id +
                     " | próxima=" + item.dueOn +

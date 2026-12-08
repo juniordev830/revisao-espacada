@@ -54,6 +54,18 @@ Escritas simultâneas de comandos desta versão são serializadas no disco local
 
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.
 
+Para confirmar uma nota apenas se ninguém revisou o cartão desde a última
+consulta, use a contagem de `list` ou da saída textual de `due`:
+
+```bash
+java -jar app.jar --deck baralho.local.tsv review cartao-1 5 2026-11-08 --if-review-count 0
+```
+
+Se a contagem mudou, o comando não altera o baralho. Para uma nova revisão
+intencional, consulte a contagem atual. O contador começa novamente em zero
+se o ID for removido e recriado. Sem a opção, nada muda.
+Veja os [critérios](docs/SPEC-CONFIRMAR-CONTAGEM.md).
+
 ## Compatibilidade com o programa original
 
 O cálculo individual ainda funciona:
