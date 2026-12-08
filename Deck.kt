@@ -104,6 +104,8 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
         return updated
     }
 
+    fun overdueCount(today: LocalDate): Int = cards.values.count { it.dueOn.isBefore(today) }
+
     fun dueCount(today: LocalDate): Int = cards.values.count { !it.dueOn.isAfter(today) }
 
     fun due(today: LocalDate, limit: Int = 100): List<StudyItem> {

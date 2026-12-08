@@ -87,7 +87,9 @@ java -jar app.jar --deck baralho.local.tsv plan 2026-11-09
 java -jar app.jar --deck baralho.local.tsv plan 2026-11-09 14
 ```
 
-Revisões atrasadas são contabilizadas no **primeiro dia** da janela. O planejamento é apenas uma consulta: não muda notas nem datas, não envia lembretes e não acessa serviços externos. Os testes verificam distribuição diária, atrasos e limites.
+Revisões atrasadas são contabilizadas no **primeiro dia** da janela. Se houver cartões
+com revisão prevista antes dessa data, a linha **Já atrasados no primeiro dia**
+mostra quantos deles já estão incluídos nesse total. O planejamento é apenas uma consulta: não muda notas nem datas, não envia lembretes e não acessa serviços externos. Os testes verificam distribuição diária, atrasos e limites.
 
 ## Simular várias revisões
 
