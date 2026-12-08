@@ -94,6 +94,8 @@ fun runDeckCli(args: List<String>) {
             val days = values.getOrNull(1)?.toInt() ?: 7
             val forecast = deck.studyPlan(start, days)
             println("Plano de revisão: $days dia(s)")
+            val overdue = deck.overdueCount(start)
+            if (overdue > 0) println("Já atrasados no primeiro dia: $overdue")
             forecast.forEach { println("${it.day} | revisões=${it.count}") }
         }
         "search" -> {

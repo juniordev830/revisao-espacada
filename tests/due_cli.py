@@ -29,8 +29,19 @@ def main():
             header + "overdue\t2026-12-05\na\t2026-12-07\nb\t2026-12-07\n"
         )
         assert call("due", "2026-12-04", "--tsv") == header
+        plan = call("plan", "2026-12-07", "2")
+        assert plan.splitlines() == [
+            "Plano de revisão: 2 dia(s)",
+            "Já atrasados no primeiro dia: 1",
+            "2026-12-07 | revisões=3",
+            "2026-12-08 | revisões=1",
+        ], plan
+        assert call("plan", "2026-12-05", "1").splitlines() == [
+            "Plano de revisão: 1 dia(s)",
+            "2026-12-05 | revisões=1",
+        ]
         assert deck.read_bytes() == original
-    print("CLI: ordenação, limite, TSV e baralho intacto verificados")
+    print("CLI: ordenação, limite, TSV, plano e baralho intacto verificados")
 
 
 if __name__ == "__main__":
