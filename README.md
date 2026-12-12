@@ -46,7 +46,8 @@ A saída mantém a grafia original e não imprime a resposta. A busca pelo
 identificador continua sem distinguir caixa e não remove acentos da consulta.
 Veja os [critérios](docs/SPEC-BUSCA-ACENTOS.md).
 
-`show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. As listagens continuam sem revelar a resposta.
+`show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. Os resumos de `list`, `search` e `due` mostram uma linha por cartão,
+mesmo quando a pergunta tem quebras de linha, e não revelam a resposta.
 
 `due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho. Para usar o resultado em scripts, acrescente `--tsv` ao final: `due 2026-11-08 10 --tsv`. A saída contém somente o cabeçalho e as colunas `cartao` (ID) e `proxima_revisao` (data), sem perguntas ou respostas. O limite e a ordenação são os mesmos; se não houver pendências, sai apenas o cabeçalho.
 

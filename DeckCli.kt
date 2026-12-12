@@ -35,8 +35,9 @@ fun runDeckCli(args: List<String>) {
     }
 
     fun showSummary(item: StudyItem) {
+        val question = item.question.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ')
         println(
-            item.id + " | " + item.question.replace("\n", " ") +
+            item.id + " | " + question +
                 " | próxima=" + item.dueOn +
                 " | sequência=" + item.card.streak +
                 " | revisões=" + item.reviewCount
