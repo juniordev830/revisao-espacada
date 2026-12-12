@@ -41,7 +41,15 @@ def main():
             "2026-12-05 | revisões=1",
         ]
         assert deck.read_bytes() == original
-    print("CLI: ordenação, limite, TSV, plano e baralho intacto verificados")
+        call("add", "multilinha", "Primeira\r\nSegunda\rTerceira\nQuarta", "Resposta local", "2026-12-04")
+        original = deck.read_bytes()
+        summary = "multilinha | Primeira Segunda Terceira Quarta | próxima=2026-12-04 | sequência=0 | revisões=0"
+        assert call("due", "2026-12-04").splitlines() == ["Revisões pendentes: 1", summary]
+        assert summary in call("list").splitlines()
+        assert call("search", "Terceira").splitlines() == ["Encontrados: 1", summary]
+        assert call("show", "multilinha").splitlines()[2:6] == ["Primeira", "Segunda", "Terceira", "Quarta"]
+        assert deck.read_bytes() == original
+    print("CLI: ordenação, limite, TSV, plano, cartões multilinha e baralho intacto verificados")
 
 
 if __name__ == "__main__":
