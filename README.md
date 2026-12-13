@@ -104,6 +104,17 @@ Revisões atrasadas são contabilizadas no **primeiro dia** da janela. Se houver
 com revisão prevista antes dessa data, a linha **Já atrasados no primeiro dia**
 mostra quantos deles já estão incluídos nesse total. O planejamento é apenas uma consulta: não muda notas nem datas, não envia lembretes e não acessa serviços externos. Os testes verificam distribuição diária, atrasos e limites.
 
+Para abrir o planejamento em uma planilha ou processá-lo em um script:
+
+```bash
+java -jar app.jar --deck baralho.local.tsv plan 2026-11-09 14 --tsv
+```
+
+O TSV inclui as colunas `data`, `revisoes` (total do dia) e `atrasadas`
+(parte desse total, informada apenas no primeiro dia; nos demais, zero).
+Dias sem revisão aparecem com zero. A saída não inclui cartões, perguntas
+ou respostas, e o formato textual padrão permanece igual.
+
 ## Simular várias revisões
 
 ```sh
