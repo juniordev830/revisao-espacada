@@ -39,6 +39,19 @@ def main():
                 text=True, capture_output=True, encoding="utf-8",
             )
             assert invalid.returncode == 2 and not invalid.stdout, invalid
+        today = call("due", "2026-12-07", "1", "--today-only")
+        assert today.splitlines()[:2] == ["Revisões do dia: 2", "Exibindo: 1 de 2"], today
+        assert today.splitlines()[2].startswith("a | "), today
+        assert call("due", "2026-12-07", "--tsv", "--today-only") == (
+            header + "a\t2026-12-07\nb\t2026-12-07\n"
+        )
+        assert call("due", "2026-12-06", "--today-only", "--tsv") == header
+        for flags in [("--today-only", "--overdue-only"), ("--today-only", "--today-only")]:
+            invalid = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck), "due", "2026-12-07", *flags],
+                text=True, capture_output=True, encoding="utf-8",
+            )
+            assert invalid.returncode == 2 and not invalid.stdout, invalid
         plan = call("plan", "2026-12-07", "2")
         assert plan.splitlines() == [
             "Plano de revisão: 2 dia(s)",
