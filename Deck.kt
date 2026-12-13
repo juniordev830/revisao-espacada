@@ -119,10 +119,10 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
 
     fun dueCount(today: LocalDate): Int = cards.values.count { !it.dueOn.isAfter(today) }
 
-    fun due(today: LocalDate, limit: Int = 100): List<StudyItem> {
+    fun due(today: LocalDate, limit: Int = 100, overdueOnly: Boolean = false): List<StudyItem> {
         require(limit in 1..1000) { "Limite precisa ficar entre 1 e 1000" }
         return all().asSequence()
-            .filter { !it.dueOn.isAfter(today) }
+            .filter { if (overdueOnly) it.dueOn.isBefore(today) else !it.dueOn.isAfter(today) }
             .take(limit).toList()
     }
 
