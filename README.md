@@ -55,6 +55,11 @@ Para focar no atraso, use `due AAAA-MM-DD [LIMITE] --overdue-only`.
 A lista e a contagem passam a incluir apenas cartões com revisão anterior à
 data informada. O filtro pode ser combinado com `--tsv` e não altera o baralho.
 
+Para separar os cartões previstos para a data dos que já estavam atrasados,
+use `due AAAA-MM-DD [LIMITE] --today-only`. A contagem e a lista incluem só
+os cartões com revisão na data informada. A opção funciona com `--tsv`,
+mas não pode ser usada junto de `--overdue-only`.
+
 Escritas simultâneas de comandos desta versão são serializadas no disco local. O arquivo auxiliar `*.gx-deck.lock` não guarda cartões e deve ficar ao lado do TSV enquanto o baralho estiver em uso. Veja o [escopo e as verificações](docs/SPEC-ESCRITAS-CONCORRENTES.md).
 
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.

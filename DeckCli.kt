@@ -6,7 +6,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO add ID "PERGUNTA" "RESPOSTA" AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
-  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only] [--tsv]
+  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
@@ -85,19 +85,25 @@ fun runDeckCli(args: List<String>) {
         "due" -> {
             val positional = values.takeWhile { !it.startsWith("--") }
             val flags = values.drop(positional.size)
+            val overdueOnly = "--overdue-only" in flags
+            val todayOnly = "--today-only" in flags
             require(positional.size in 1..2 && flags.distinct().size == flags.size &&
-                flags.all { it == "--overdue-only" || it == "--tsv" }) { "Uso: due AAAA-MM-DD [LIMITE] [--overdue-only] [--tsv]" }
+                flags.all { it in setOf("--overdue-only", "--today-only", "--tsv") } &&
+                !(overdueOnly && todayOnly)
+            ) { "Uso: due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv]" }
             val day = LocalDate.parse(positional[0])
             val limit = positional.getOrNull(1)?.toInt() ?: 100
-            val overdueOnly = "--overdue-only" in flags
-            val cards = deck.due(day, limit, overdueOnly)
+            val cards = if (todayOnly) deck.dueToday(day, limit) else deck.due(day, limit, overdueOnly)
             if ("--tsv" in flags) {
                 println("cartao\tproxima_revisao")
                 cards.forEach { println("${it.id}\t${it.dueOn}") }
                 return
             }
-            val total = if (overdueOnly) deck.overdueCount(day) else deck.dueCount(day)
-            val label = if (overdueOnly) "Revisões atrasadas" else "Revisões pendentes"
+            val (label, total) = when {
+                todayOnly -> "Revisões do dia" to deck.dueTodayCount(day)
+                overdueOnly -> "Revisões atrasadas" to deck.overdueCount(day)
+                else -> "Revisões pendentes" to deck.dueCount(day)
+            }
             println("$label: $total")
             if (cards.size < total) println("Exibindo: " + cards.size + " de " + total)
             cards.forEach(::showSummary)
