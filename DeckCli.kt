@@ -7,7 +7,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--tsv]
-  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS]
+  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO show ID
@@ -100,12 +100,22 @@ fun runDeckCli(args: List<String>) {
             cards.forEach(::showSummary)
         }
         "plan" -> {
-            require(values.size in 1..2) { "Uso: plan AAAA-MM-DD [DIAS]" }
-            val start = LocalDate.parse(values[0])
-            val days = values.getOrNull(1)?.toInt() ?: 7
+            val tsv = values.lastOrNull() == "--tsv"
+            val positional = if (tsv) values.dropLast(1) else values
+            require(positional.size in 1..2) { "Uso: plan AAAA-MM-DD [DIAS] [--tsv]" }
+            val start = LocalDate.parse(positional[0])
+            val days = positional.getOrNull(1)?.toInt() ?: 7
             val forecast = deck.studyPlan(start, days)
-            println("Plano de revisão: $days dia(s)")
             val overdue = deck.overdueCount(start)
+            if (tsv) {
+                println("data\trevisoes\tatrasadas")
+                forecast.forEachIndexed { index, load ->
+                    val late = if (index == 0) overdue else 0
+                    println("${load.day}\t${load.count}\t$late")
+                }
+                return
+            }
+            println("Plano de revisão: $days dia(s)")
             if (overdue > 0) println("Já atrasados no primeiro dia: $overdue")
             forecast.forEach { println("${it.day} | revisões=${it.count}") }
         }

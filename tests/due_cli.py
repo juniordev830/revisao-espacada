@@ -40,6 +40,20 @@ def main():
             "Plano de revisão: 1 dia(s)",
             "2026-12-05 | revisões=1",
         ]
+        plan_header = "data\trevisoes\tatrasadas"
+        assert call("plan", "2026-12-07", "3", "--tsv").splitlines() == [
+            plan_header,
+            "2026-12-07\t3\t1",
+            "2026-12-08\t1\t0",
+            "2026-12-09\t0\t0",
+        ]
+        default = call("plan", "2026-12-05", "--tsv").splitlines()
+        assert len(default) == 8 and default[1] == "2026-12-05\t1\t0", default
+        rejected = subprocess.run(
+            ["java", "-jar", "app.jar", "--deck", str(deck), "plan", "2026-12-07", "32", "--tsv"],
+            text=True, capture_output=True, encoding="utf-8",
+        )
+        assert rejected.returncode == 2 and not rejected.stdout, rejected
         assert deck.read_bytes() == original
         call("add", "multilinha", "Primeira\r\nSegunda\rTerceira\nQuarta", "Resposta local", "2026-12-04")
         original = deck.read_bytes()
