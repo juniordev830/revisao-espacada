@@ -6,7 +6,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO add ID "PERGUNTA" "RESPOSTA" AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
-  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--tsv]
+  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only] [--tsv]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
@@ -83,19 +83,22 @@ fun runDeckCli(args: List<String>) {
             println("Cartão excluído: " + deleted.id)
         }
         "due" -> {
-            val tsv = values.lastOrNull() == "--tsv"
-            val positional = if (tsv) values.dropLast(1) else values
-            require(positional.size in 1..2) { "Uso: due AAAA-MM-DD [LIMITE] [--tsv]" }
+            val positional = values.takeWhile { !it.startsWith("--") }
+            val flags = values.drop(positional.size)
+            require(positional.size in 1..2 && flags.distinct().size == flags.size &&
+                flags.all { it == "--overdue-only" || it == "--tsv" }) { "Uso: due AAAA-MM-DD [LIMITE] [--overdue-only] [--tsv]" }
             val day = LocalDate.parse(positional[0])
             val limit = positional.getOrNull(1)?.toInt() ?: 100
-            val cards = deck.due(day, limit)
-            if (tsv) {
+            val overdueOnly = "--overdue-only" in flags
+            val cards = deck.due(day, limit, overdueOnly)
+            if ("--tsv" in flags) {
                 println("cartao\tproxima_revisao")
                 cards.forEach { println("${it.id}\t${it.dueOn}") }
                 return
             }
-            val total = deck.dueCount(day)
-            println("Revisões pendentes: " + total)
+            val total = if (overdueOnly) deck.overdueCount(day) else deck.dueCount(day)
+            val label = if (overdueOnly) "Revisões atrasadas" else "Revisões pendentes"
+            println("$label: $total")
             if (cards.size < total) println("Exibindo: " + cards.size + " de " + total)
             cards.forEach(::showSummary)
         }

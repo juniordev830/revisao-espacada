@@ -29,6 +29,16 @@ def main():
             header + "overdue\t2026-12-05\na\t2026-12-07\nb\t2026-12-07\n"
         )
         assert call("due", "2026-12-04", "--tsv") == header
+        assert call("due", "2026-12-07", "--overdue-only", "--tsv") == (
+            header + "overdue\t2026-12-05\n"
+        )
+        assert call("due", "2026-12-05", "--tsv", "--overdue-only") == header
+        for flags in [("--overdue-only", "--overdue-only"), ("--overdue-only", "--alien")]:
+            invalid = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck), "due", "2026-12-07", *flags],
+                text=True, capture_output=True, encoding="utf-8",
+            )
+            assert invalid.returncode == 2 and not invalid.stdout, invalid
         plan = call("plan", "2026-12-07", "2")
         assert plan.splitlines() == [
             "Plano de revisão: 2 dia(s)",
@@ -62,6 +72,12 @@ def main():
         assert summary in call("list").splitlines()
         assert call("search", "Terceira").splitlines() == ["Encontrados: 1", summary]
         assert call("show", "multilinha").splitlines()[2:6] == ["Primeira", "Segunda", "Terceira", "Quarta"]
+        assert deck.read_bytes() == original
+        call("add", "oldest", "Pergunta local", "Resposta local", "2026-12-03")
+        original = deck.read_bytes()
+        text = call("due", "2026-12-07", "1", "--overdue-only")
+        assert text.startswith("Revisões atrasadas: 3\nExibindo: 1 de 3\n"), text
+        assert text.splitlines()[2].startswith("oldest | "), text
         assert deck.read_bytes() == original
     print("CLI: ordenação, limite, TSV, plano, cartões multilinha e baralho intacto verificados")
 
