@@ -11,7 +11,7 @@ Ferramenta de estudo baseada em repetição espaçada com algoritmo de revisão 
 - Listagem de cartões vencidos ou previstos para o dia, ordenados pela data da próxima revisão.
 - Busca textual por identificador, pergunta ou resposta, sem distinguir acentos latinos nos textos.
 - Estatísticas de cartões pendentes, em aprendizagem, dominados e revisões acumuladas.
-- Armazenamento local em arquivo TSV versionado, com codificação Base64 URL-safe para textos multilinha.
+- Armazenamento local em arquivo TSV versionado, com codificação Base64 URL-safe para textos multilinha. Acentos e emojis válidos são preservados; caracteres Unicode incompletos são rejeitados antes de gravar.
 - Gravação por arquivo temporário e substituição, reduzindo o risco de arquivos incompletos.
 - Testes automatizados com casos de validação, evolução dos cartões, persistência e CLI.
 
