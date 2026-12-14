@@ -6,7 +6,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO add ID "PERGUNTA" "RESPOSTA" AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
-  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv]
+  java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
@@ -87,14 +87,24 @@ fun runDeckCli(args: List<String>) {
             val flags = values.drop(positional.size)
             val overdueOnly = "--overdue-only" in flags
             val todayOnly = "--today-only" in flags
+            val countOnly = "--count-only" in flags
+            val tsv = "--tsv" in flags
             require(positional.size in 1..2 && flags.distinct().size == flags.size &&
-                flags.all { it in setOf("--overdue-only", "--today-only", "--tsv") } &&
-                !(overdueOnly && todayOnly)
-            ) { "Uso: due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv]" }
+                flags.all { it in setOf("--overdue-only", "--today-only", "--tsv", "--count-only") } &&
+                !(overdueOnly && todayOnly) && (!countOnly || (positional.size == 1 && !tsv))
+            ) { "Uso: due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]" }
             val day = LocalDate.parse(positional[0])
+            if (countOnly) {
+                println(when {
+                    todayOnly -> deck.dueTodayCount(day)
+                    overdueOnly -> deck.overdueCount(day)
+                    else -> deck.dueCount(day)
+                })
+                return
+            }
             val limit = positional.getOrNull(1)?.toInt() ?: 100
             val cards = if (todayOnly) deck.dueToday(day, limit) else deck.due(day, limit, overdueOnly)
-            if ("--tsv" in flags) {
+            if (tsv) {
                 println("cartao\tproxima_revisao")
                 cards.forEach { println("${it.id}\t${it.dueOn}") }
                 return

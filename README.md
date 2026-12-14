@@ -60,6 +60,13 @@ use `due AAAA-MM-DD [LIMITE] --today-only`. A contagem e a lista incluem só
 os cartões com revisão na data informada. A opção funciona com `--tsv`,
 mas não pode ser usada junto de `--overdue-only`.
 
+Para usar somente o total em scripts, execute `due AAAA-MM-DD --count-only`.
+A saída é um único inteiro decimal, seguido de quebra de linha (inclusive
+`0` quando não há pendências), sem conteúdo, IDs ou datas do baralho.
+Combine com `--today-only` ou `--overdue-only` para contar apenas esse
+grupo. Não use com `LIMITE` nem `--tsv`. O baralho continua sendo
+validado e não é alterado.
+
 Escritas simultâneas de comandos desta versão são serializadas no disco local. O arquivo auxiliar `*.gx-deck.lock` não guarda cartões e deve ficar ao lado do TSV enquanto o baralho estiver em uso. Veja o [escopo e as verificações](docs/SPEC-ESCRITAS-CONCORRENTES.md).
 
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.
