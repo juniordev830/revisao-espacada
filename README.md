@@ -126,9 +126,13 @@ Para abrir o planejamento em uma planilha ou processá-lo em um script:
 java -jar app.jar --deck baralho.local.tsv plan 2026-11-09 14 --tsv
 ```
 
+Adicione `--skip-empty` a `plan` para listar só datas com revisões, tanto
+na saída de texto quanto em TSV. O intervalo e as contagens não mudam, e
+revisões já atrasadas continuam agrupadas no primeiro dia do plano.
+
 O TSV inclui as colunas `data`, `revisoes` (total do dia) e `atrasadas`
 (parte desse total, informada apenas no primeiro dia; nos demais, zero).
-Dias sem revisão aparecem com zero. A saída não inclui cartões, perguntas
+Por padrão, dias sem revisão aparecem com zero. A saída não inclui cartões, perguntas
 ou respostas, e o formato textual padrão permanece igual.
 
 ## Simular várias revisões

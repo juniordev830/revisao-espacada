@@ -95,6 +95,25 @@ def main():
             "2026-12-08\t1\t0",
             "2026-12-09\t0\t0",
         ]
+        assert call("plan", "2026-12-07", "3", "--tsv", "--skip-empty").splitlines() == [
+            plan_header, "2026-12-07\t3\t1", "2026-12-08\t1\t0",
+        ]
+        assert call("plan", "2026-12-04", "2", "--skip-empty").splitlines() == [
+            "Plano de revisão: 2 dia(s)", "2026-12-05 | revisões=1",
+        ]
+        empty_deck = pathlib.Path(tmp) / "ausente.tsv"
+        empty = subprocess.run(
+            ["java", "-jar", "app.jar", "--deck", str(empty_deck),
+             "plan", "2026-12-04", "2", "--skip-empty", "--tsv"],
+            check=True, text=True, capture_output=True, encoding="utf-8",
+        )
+        assert empty.stdout.splitlines() == [plan_header] and not empty_deck.exists()
+        repeated = subprocess.run(
+            ["java", "-jar", "app.jar", "--deck", str(deck),
+             "plan", "2026-12-07", "--skip-empty", "--skip-empty"],
+            text=True, capture_output=True, encoding="utf-8",
+        )
+        assert repeated.returncode == 2 and not repeated.stdout
         default = call("plan", "2026-12-05", "--tsv").splitlines()
         assert len(default) == 8 and default[1] == "2026-12-05\t1\t0", default
         rejected = subprocess.run(

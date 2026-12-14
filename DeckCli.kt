@@ -7,7 +7,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]
-  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv]
+  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO show ID
@@ -119,17 +119,21 @@ fun runDeckCli(args: List<String>) {
             cards.forEach(::showSummary)
         }
         "plan" -> {
-            val tsv = values.lastOrNull() == "--tsv"
-            val positional = if (tsv) values.dropLast(1) else values
-            require(positional.size in 1..2) { "Uso: plan AAAA-MM-DD [DIAS] [--tsv]" }
+            val positional = values.takeWhile { !it.startsWith("--") }
+            val flags = values.drop(positional.size)
+            val tsv = "--tsv" in flags
+            val skipEmpty = "--skip-empty" in flags
+            require(positional.size in 1..2 && flags.distinct().size == flags.size &&
+                flags.all { it == "--tsv" || it == "--skip-empty" }
+            ) { "Uso: plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty]" }
             val start = LocalDate.parse(positional[0])
             val days = positional.getOrNull(1)?.toInt() ?: 7
-            val forecast = deck.studyPlan(start, days)
+            val forecast = deck.studyPlan(start, days).filter { !skipEmpty || it.count > 0 }
             val overdue = deck.overdueCount(start)
             if (tsv) {
                 println("data\trevisoes\tatrasadas")
-                forecast.forEachIndexed { index, load ->
-                    val late = if (index == 0) overdue else 0
+                forecast.forEach { load ->
+                    val late = if (load.day == start) overdue else 0
                     println("${load.day}\t${load.count}\t$late")
                 }
                 return
