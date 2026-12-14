@@ -46,6 +46,31 @@ def main():
             header + "a\t2026-12-07\nb\t2026-12-07\n"
         )
         assert call("due", "2026-12-06", "--today-only", "--tsv") == header
+        assert call("due", "2026-12-07", "--count-only") == "3\n"
+        assert call("due", "2026-12-07", "--today-only", "--count-only") == "2\n"
+        assert call("due", "2026-12-07", "--count-only", "--overdue-only") == "1\n"
+        assert call("due", "2026-12-04", "--count-only") == "0\n"
+        for args in [
+            ("2026-12-07", "1", "--count-only"),
+            ("2026-12-07", "--tsv", "--count-only"),
+            ("2026-12-07", "--count-only", "--count-only"),
+            ("2026-12-07", "--today-only", "--overdue-only", "--count-only"),
+            ("2026-02-30", "--count-only"),
+        ]:
+            invalid = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck), "due", *args],
+                text=True, capture_output=True, encoding="utf-8",
+            )
+            assert invalid.returncode == 2 and not invalid.stdout and invalid.stderr, invalid
+        assert deck.read_bytes() == original
+        deck.write_text("nao e um baralho", encoding="utf-8")
+        invalid_deck = subprocess.run(
+            ["java", "-jar", "app.jar", "--deck", str(deck), "due", "2026-12-07", "--count-only"],
+            text=True, capture_output=True, encoding="utf-8",
+        )
+        assert invalid_deck.returncode == 2 and not invalid_deck.stdout and invalid_deck.stderr, invalid_deck
+        assert deck.read_text(encoding="utf-8") == "nao e um baralho"
+        deck.write_bytes(original)
         for flags in [("--today-only", "--overdue-only"), ("--today-only", "--today-only")]:
             invalid = subprocess.run(
                 ["java", "-jar", "app.jar", "--deck", str(deck), "due", "2026-12-07", *flags],
