@@ -19,6 +19,17 @@ fun runDeckTests() {
     check(deck.stats(today).nextDue == null)
     check(deck.due(today).isEmpty())
 
+    val unicode = StudyDeck()
+    val intact = unicode.add("unicode", "O que estudar hoje? 📚", "Uma seção 🚀", today)
+    val beforeUnicode = DeckStore.render(unicode)
+    check(DeckStore.parse(beforeUnicode).find("unicode") == intact)
+    for (invalid in listOf("Pergunta \uD83D", "\uDC00 resposta")) {
+        failure { unicode.add("invalid", invalid, "Resposta", today) }
+        failure { unicode.add("invalid", "Pergunta", invalid, today) }
+        failure { unicode.edit("unicode", "Pergunta alterada", invalid) }
+        check(DeckStore.render(unicode) == beforeUnicode)
+    }
+
     val first = deck.add(
         "kotlin-1", "O que é uma data class?",
         "Uma classe com igualdade e cópia geradas", today

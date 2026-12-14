@@ -197,6 +197,12 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
             require(safeText(item.question) && safeText(item.answer)) {
                 "Caracteres inválidos"
             }
+            // UTF-8 encoding would replace isolated UTF-16 surrogates on save.
+            fun completeUnicode(text: String) =
+                text.codePoints().noneMatch { it in 0xD800..0xDFFF }
+            require(completeUnicode(item.question) && completeUnicode(item.answer)) {
+                "Texto contém caracteres Unicode incompletos"
+            }
             require(item.card.interval >= 0 && item.card.streak >= 0 &&
                 item.card.ease.isFinite() && item.card.ease >= 1.3
             ) { "Estado de revisão inválido" }
