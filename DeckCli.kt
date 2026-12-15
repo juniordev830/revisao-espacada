@@ -7,7 +7,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO edit ID "PERGUNTA" "RESPOSTA"
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]
-  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty]
+  java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty] [--summary-only]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
   java -jar app.jar --deck ARQUIVO show ID
@@ -123,13 +123,23 @@ fun runDeckCli(args: List<String>) {
             val flags = values.drop(positional.size)
             val tsv = "--tsv" in flags
             val skipEmpty = "--skip-empty" in flags
+            val summaryOnly = "--summary-only" in flags
             require(positional.size in 1..2 && flags.distinct().size == flags.size &&
-                flags.all { it == "--tsv" || it == "--skip-empty" }
-            ) { "Uso: plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty]" }
+                flags.all { it == "--tsv" || it == "--skip-empty" || it == "--summary-only" }
+            ) { "Uso: plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty] [--summary-only]" }
+            require(!summaryOnly || (!tsv && !skipEmpty)) {
+                "--summary-only não pode ser combinado com --tsv ou --skip-empty"
+            }
             val start = LocalDate.parse(positional[0])
             val days = positional.getOrNull(1)?.toInt() ?: 7
             val forecast = deck.studyPlan(start, days).filter { !skipEmpty || it.count > 0 }
             val overdue = deck.overdueCount(start)
+            if (summaryOnly) {
+                val scheduledDays = forecast.count { it.count > 0 }
+                val total = forecast.sumOf { it.count }
+                println("""{"dias":$days,"dias_com_revisoes":$scheduledDays,"revisoes":$total,"atrasadas":$overdue}""")
+                return
+            }
             if (tsv) {
                 println("data\trevisoes\tatrasadas")
                 forecast.forEach { load ->
