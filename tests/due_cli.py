@@ -113,6 +113,18 @@ def main():
         assert call("plan", "2026-12-04", "2", "--skip-empty").splitlines() == [
             "Plano de revisão: 2 dia(s)", "2026-12-05 | revisões=1",
         ]
+        assert call("plan", "+999999999-12-30", "2", "--tsv").splitlines() == [
+            plan_header, "+999999999-12-30\t4\t4", "+999999999-12-31\t0\t0",
+        ]
+        for flags in [(), ("--tsv",), ("--summary-only",)]:
+            beyond = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck),
+                 "plan", "+999999999-12-30", "3", *flags],
+                text=True, capture_output=True, encoding="utf-8",
+            )
+            assert beyond.returncode == 2 and not beyond.stdout, beyond
+            assert "A janela ultrapassa a última data suportada (+999999999-12-31)" in beyond.stderr, beyond
+        assert deck.read_bytes() == original
         empty_deck = pathlib.Path(tmp) / "ausente.tsv"
         empty = subprocess.run(
             ["java", "-jar", "app.jar", "--deck", str(empty_deck),
