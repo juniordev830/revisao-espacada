@@ -139,6 +139,10 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
      */
     fun studyPlan(start: LocalDate, days: Int = 7): List<DailyReviewLoad> {
         require(days in 1..31) { "Plano deve cobrir de 1 a 31 dias" }
+        val lastSupportedDate = LocalDate.MAX
+        require(ChronoUnit.DAYS.between(start, lastSupportedDate) >= days - 1) {
+            "A janela ultrapassa a última data suportada ($lastSupportedDate); reduza DIAS"
+        }
         val counts = IntArray(days)
         for (item in cards.values) {
             val offset = ChronoUnit.DAYS.between(start, item.dueOn)
