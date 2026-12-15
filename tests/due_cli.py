@@ -1,4 +1,5 @@
 """Check the read-only due command with synthetic study cards."""
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -88,6 +89,17 @@ def main():
             "Plano de revisão: 1 dia(s)",
             "2026-12-05 | revisões=1",
         ]
+        compact = json.loads(call("plan", "2026-12-07", "3", "--summary-only"))
+        assert compact == {"dias": 3, "dias_com_revisoes": 2, "revisoes": 4, "atrasadas": 1}, compact
+        empty_summary = json.loads(call("plan", "2026-12-04", "1", "--summary-only"))
+        assert empty_summary == {"dias": 1, "dias_com_revisoes": 0, "revisoes": 0, "atrasadas": 0}
+        for other in ("--tsv", "--skip-empty", "--summary-only"):
+            invalid_summary = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck),
+                 "plan", "2026-12-07", "--summary-only", other],
+                text=True, capture_output=True, encoding="utf-8",
+            )
+            assert invalid_summary.returncode == 2 and not invalid_summary.stdout
         plan_header = "data\trevisoes\tatrasadas"
         assert call("plan", "2026-12-07", "3", "--tsv").splitlines() == [
             plan_header,

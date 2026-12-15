@@ -135,6 +135,12 @@ O TSV inclui as colunas `data`, `revisoes` (total do dia) e `atrasadas`
 Por padrão, dias sem revisão aparecem com zero. A saída não inclui cartões, perguntas
 ou respostas, e o formato textual padrão permanece igual.
 
+Use `plan AAAA-MM-DD [DIAS] --summary-only` para obter só o resumo JSON:
+dias no intervalo, dias com revisões, total de revisões e quantas delas já
+estão atrasadas. As atrasadas já fazem parte do total e não são somadas de
+novo. O relatório não lista dias nem cartões e não se combina com
+`--tsv` ou `--skip-empty`.
+
 ## Simular várias revisões
 
 ```sh
