@@ -26,20 +26,33 @@ java -jar app.jar --self-test
 
 ## Criar e revisar cartões
 
-Com conteúdo fictício:
+### Primeiro estudo em um baralho descartável
+
+Na raiz do projeto, depois de gerar `app.jar`, use um shell compatível com
+Bash (por exemplo, Git Bash no Windows). O diretório temporário permite
+repetir o exemplo sem misturar os cartões fictícios com os seus:
 
 ```bash
-java -jar app.jar --deck baralho.local.tsv add cartao-1 "O que é uma API?" "Interface de programação" 2026-11-08
-java -jar app.jar --deck baralho.local.tsv add cartao-2 "O que faz git status?" "Mostra alterações no repositório" 2026-11-08
-java -jar app.jar --deck baralho.local.tsv due 2026-11-08
-java -jar app.jar --deck baralho.local.tsv show cartao-1
-java -jar app.jar --deck baralho.local.tsv review cartao-1 5 2026-11-08
-java -jar app.jar --deck baralho.local.tsv stats 2026-11-09
-java -jar app.jar --deck baralho.local.tsv search API
-java -jar app.jar --deck baralho.local.tsv edit cartao-2 "Como verificar o status do Git?" "Usar git status"
-java -jar app.jar --deck baralho.local.tsv list
-java -jar app.jar --deck baralho.local.tsv remove cartao-2
+demo_dir="$(mktemp -d)"
+demo_deck="$demo_dir/baralho.local.tsv"
+java -jar app.jar --deck "$demo_deck" add cartao-1 "O que é uma API?" "Interface de programação" 2026-11-08
+java -jar app.jar --deck "$demo_deck" add cartao-2 "O que faz git status?" "Mostra alterações no repositório" 2026-11-08
+java -jar app.jar --deck "$demo_deck" due 2026-11-08
+java -jar app.jar --deck "$demo_deck" show cartao-1
+java -jar app.jar --deck "$demo_deck" review cartao-1 5 2026-11-08
+java -jar app.jar --deck "$demo_deck" stats 2026-11-09
+java -jar app.jar --deck "$demo_deck" search API
+java -jar app.jar --deck "$demo_deck" edit cartao-2 "Como verificar o status do Git?" "Usar git status"
+java -jar app.jar --deck "$demo_deck" list
+java -jar app.jar --deck "$demo_deck" remove cartao-2
 ```
+
+O primeiro `due` lista dois cartões pendentes em 8 de novembro. A nota 5 em
+`cartao-1` muda sua próxima revisão para 9 de novembro; `stats` ainda
+conta dois cartões e uma revisão acumulada. Ao final, resta só
+`cartao-1` no arquivo de demonstração. O caminho fica em `$demo_deck`.
+Nos demais exemplos do guia, troque `baralho.local.tsv` pelo caminho
+do seu baralho ou reutilize `"$demo_deck"` para continuar no teste.
 
 Em `search`, pesquisar `ORACAO` encontra “oração” na pergunta ou na resposta.
 A saída mantém a grafia original e não imprime a resposta. A busca pelo
