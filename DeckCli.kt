@@ -10,7 +10,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty] [--summary-only]
   java -jar app.jar --deck ARQUIVO search "TERMO"
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
-  java -jar app.jar --deck ARQUIVO show ID
+  java -jar app.jar --deck ARQUIVO show ID [--question-only]
   java -jar app.jar --deck ARQUIVO list
   java -jar app.jar --deck ARQUIVO remove ID
 
@@ -169,14 +169,18 @@ fun runDeckCli(args: List<String>) {
             println("Próxima data: " + (result.nextDue?.toString() ?: "nenhuma"))
         }
         "show" -> {
-            required(1)
+            require(values.size == 1 || (values.size == 2 && values[1] == "--question-only")) {
+                "Uso: show ID [--question-only]"
+            }
             val item = deck.find(values[0])
             fun display(text: String) = text.replace("\r\n", "\n").replace('\r', '\n')
             println("Cartão: " + item.id)
             println("Pergunta:")
             println(display(item.question))
-            println("Resposta:")
-            println(display(item.answer))
+            if (values.size == 1) {
+                println("Resposta:")
+                println(display(item.answer))
+            }
             println("Próxima revisão: " + item.dueOn)
         }
         "list" -> {

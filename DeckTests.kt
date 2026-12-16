@@ -216,6 +216,14 @@ fun runDeckTests() {
             "Cartão: card1", "Pergunta:", "O que é uma API?", "Resposta:",
             "Interface de programação", "Próxima revisão: 2026-11-09"
         ))
+        check(cliOutput("show", "card1", "--question-only") == listOf(
+            "Cartão: card1", "Pergunta:", "O que é uma API?", "Próxima revisão: 2026-11-09"
+        ))
+        check(runCatching { cliOutput("show", "card1", "--question-only", "--question-only") }
+            .exceptionOrNull() is IllegalArgumentException)
+        check(runCatching { cliOutput("show", "card1", "--typo") }
+            .exceptionOrNull() is IllegalArgumentException)
+        check(Files.readAllBytes(cliFile).contentEquals(beforeList))
         check((allDue + cliOutput("list") + cliOutput("search", "API"))
             .none { it.contains("Interface de programação") })
         failure { cliOutput("show", "inexistente") }
