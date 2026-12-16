@@ -62,6 +62,18 @@ Veja os [critérios](docs/SPEC-BUSCA-ACENTOS.md).
 `show ID` mostra a pergunta completa, a resposta e a próxima data, sem alterar o arquivo. Os resumos de `list`, `search` e `due` mostram uma linha por cartão,
 mesmo quando a pergunta tem quebras de linha, e não revelam a resposta.
 
+Para praticar a lembrança antes de conferir a resposta, use o cartão fictício
+criado no primeiro exemplo:
+
+```bash
+java -jar app.jar --deck "$demo_deck" show cartao-1 --question-only
+# Tente explicar o conceito em voz alta e depois confira:
+java -jar app.jar --deck "$demo_deck" show cartao-1
+```
+
+A primeira consulta exibe a pergunta completa e a próxima revisão, sem a
+resposta; a segunda revela a resposta. Nenhuma das duas registra uma nota.
+
 `due AAAA-MM-DD [LIMITE]` mostra o total de cartões pendentes, mesmo quando exibe só os primeiros (100 por padrão). O comando não altera o baralho. Para usar o resultado em scripts, acrescente `--tsv` ao final: `due 2026-11-08 10 --tsv`. A saída contém somente o cabeçalho e as colunas `cartao` (ID) e `proxima_revisao` (data), sem perguntas ou respostas. O limite e a ordenação são os mesmos; se não houver pendências, sai apenas o cabeçalho.
 
 Para focar no atraso, use `due AAAA-MM-DD [LIMITE] --overdue-only`.
