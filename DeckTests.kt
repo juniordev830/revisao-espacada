@@ -205,6 +205,12 @@ fun runDeckTests() {
             }
             return buffer.toString(Charsets.UTF_8).trimEnd().lines()
         }
+        check(cliOutput("stats", "2026-11-09", "--json") == listOf(
+            """{"cartoes":3,"pendentes":2,"aprendendo":3,"dominados":0,"revisoes":1,"proxima_data":"2026-11-07"}"""
+        ))
+        check(runCatching { cliOutput("stats", "2026-11-09", "--jsno") }
+            .exceptionOrNull() is IllegalArgumentException)
+        check(Files.readAllBytes(cliFile).contentEquals(beforeList))
         val limited = cliOutput("due", "2026-11-09", "1")
         check(limited[0] == "Revisões pendentes: 2")
         check(limited[1] == "Exibindo: 1 de 2")
@@ -237,6 +243,9 @@ fun runDeckTests() {
         runDeckCli(listOf(cliFile.toString(), "search", "API"))
         runDeckCli(listOf(cliFile.toString(), "remove", "card1"))
         check(DeckStore.load(cliFile).all().isEmpty())
+        check(cliOutput("stats", "2026-11-09", "--json") == listOf(
+            """{"cartoes":0,"pendentes":0,"aprendendo":0,"dominados":0,"revisoes":0,"proxima_data":null}"""
+        ))
     } finally {
         Files.deleteIfExists(cliFile)
         Files.deleteIfExists(cliDirectory.resolve("deck.tsv.gx-deck.lock"))
