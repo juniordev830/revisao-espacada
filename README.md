@@ -92,6 +92,17 @@ Combine com `--today-only` ou `--overdue-only` para contar apenas esse
 grupo. Não use com `LIMITE` nem `--tsv`. O baralho continua sendo
 validado e não é alterado.
 
+Para usar as estatísticas em scripts, consulte um baralho existente com:
+
+```bash
+java -jar app.jar --deck cards.tsv stats 2026-11-09 --json
+```
+
+A saída inclui `cartoes`, `pendentes`, `aprendendo`, `dominados`, `revisoes`
+e `proxima_data` (data ISO ou `null` para baralho vazio). O comando não
+altera o baralho nem inclui IDs, perguntas ou respostas. A saída sem
+`--json` continua legível no terminal.
+
 Escritas simultâneas de comandos desta versão são serializadas no disco local. O arquivo auxiliar `*.gx-deck.lock` não guarda cartões e deve ficar ao lado do TSV enquanto o baralho estiver em uso. Veja o [escopo e as verificações](docs/SPEC-ESCRITAS-CONCORRENTES.md).
 
 Cada nota (0–5) atualiza a próxima revisão. O programa valida datas em ordem cronológica e recusa notas fora do limite.

@@ -9,7 +9,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty] [--summary-only]
   java -jar app.jar --deck ARQUIVO search "TERMO"
-  java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD
+  java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD [--json]
   java -jar app.jar --deck ARQUIVO show ID [--question-only]
   java -jar app.jar --deck ARQUIVO list
   java -jar app.jar --deck ARQUIVO remove ID
@@ -159,8 +159,15 @@ fun runDeckCli(args: List<String>) {
             matches.forEach(::showSummary)
         }
         "stats" -> {
-            required(1)
+            require(values.size == 1 || (values.size == 2 && values[1] == "--json")) {
+                "Uso: stats AAAA-MM-DD [--json]"
+            }
             val result = deck.stats(LocalDate.parse(values[0]))
+            if (values.size == 2) {
+                val next = result.nextDue?.let { "\"$it\"" } ?: "null"
+                println("""{"cartoes":${result.total},"pendentes":${result.due},"aprendendo":${result.learning},"dominados":${result.mastered},"revisoes":${result.reviewCount},"proxima_data":$next}""")
+                return
+            }
             println("Cartões: " + result.total)
             println("Pendentes: " + result.due)
             println("Aprendendo: " + result.learning)
