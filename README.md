@@ -4,6 +4,34 @@
 
 Ferramenta de estudo baseada em repetição espaçada com algoritmo de revisão em Kotlin e um **baralho local persistente**. O algoritmo original e seus comandos permanecem disponíveis.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+O comando de simulação original é independente do baralho. A CLI do baralho usa o mesmo algoritmo para calcular a próxima revisão e guarda o progresso em um TSV local.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    START("Entrada e simulação<br/>Main.kt")
+    CLI("Comandos do baralho<br/>DeckCli.kt")
+    STORE("Leitura e gravação do TSV<br/>Deck.kt · DeckStore")
+    DECK("Cartões e plano de estudo<br/>Deck.kt · StudyDeck")
+    ALGO("Cálculo da próxima revisão<br/>Main.kt · review")
+    START -->|"encaminha a opção baralho"| CLI
+    START -->|"simula notas e intervalos"| ALGO
+    CLI -->|"carrega e salva cartões"| STORE
+    CLI -->|"consulta e organiza revisões"| DECK
+    STORE -->|"carrega o modelo"| DECK
+    DECK -->|"calcula a próxima data"| ALGO
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class START,CLI,STORE,DECK,ALGO card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e exemplos: [`Main.kt`](Main.kt) · [`DeckCli.kt`](DeckCli.kt) · [`Deck.kt`](Deck.kt).
+
 ## Baralho e revisão
 
 - Criação, edição, consulta e exclusão de cartões de pergunta e resposta.
