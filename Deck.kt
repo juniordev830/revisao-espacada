@@ -47,6 +47,7 @@ private fun foldLatinAccents(text: String): String {
 
 class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
     private val cards = mutableMapOf<String, StudyItem>()
+    private val dueOrder = compareBy<StudyItem> { it.dueOn }.thenBy { it.id }
 
     init {
         require(initial.size <= MAX_CARDS) { "Baralho grande demais" }
@@ -59,7 +60,7 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
     }
 
     fun all(): List<StudyItem> = cards.values
-        .sortedWith(compareBy<StudyItem> { it.dueOn }.thenBy { it.id })
+        .sortedWith(dueOrder)
 
     fun find(id: String): StudyItem =
         cards[id] ?: throw NoSuchElementException("Cartão inexistente: " + id)
@@ -129,7 +130,7 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
 
     private fun limitedDue(limit: Int, matches: (StudyItem) -> Boolean): List<StudyItem> {
         require(limit in 1..1000) { "Limite precisa ficar entre 1 e 1000" }
-        return all().asSequence().filter(matches).take(limit).toList()
+        return cards.values.asSequence().filter(matches).sortedWith(dueOrder).take(limit).toList()
     }
 
     /**
@@ -167,16 +168,18 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
     }
 
     fun stats(today: LocalDate): DeckStats {
-        val entries = all()
-        return DeckStats(
-            total = entries.size,
-            due = dueCount(today),
-            learning = entries.count { it.card.streak < 3 },
-            mastered = entries.count { it.card.streak >= 3 },
-            reviewCount = entries.sumOf { it.reviewCount.toLong() }
-                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-            nextDue = entries.minOfOrNull { it.dueOn }
-        )
+        var due = 0
+        var learning = 0
+        var reviews = 0L
+        var nextDue: LocalDate? = null
+        for (item in cards.values) {
+            if (!item.dueOn.isAfter(today)) due++
+            if (item.card.streak < 3) learning++
+            reviews += item.reviewCount
+            if (nextDue == null || item.dueOn.isBefore(nextDue)) nextDue = item.dueOn
+        }
+        return DeckStats(cards.size, due, learning, cards.size - learning,
+            reviews.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), nextDue)
     }
 
     companion object {

@@ -19,6 +19,17 @@ fun runDeckTests() {
     check(deck.stats(today).nextDue == null)
     check(deck.due(today).isEmpty())
 
+    val mixed = StudyDeck(listOf(
+        StudyItem("z", "Pergunta", "Resposta", Card(), today),
+        StudyItem("a", "Pergunta", "Resposta", Card(6, 3), today, Int.MAX_VALUE, today.minusDays(6)),
+        StudyItem("future", "Pergunta", "Resposta", Card(), today.plusDays(2)),
+        StudyItem("late", "Pergunta", "Resposta", Card(1, 1), today.minusDays(2), 1, today.minusDays(3)),
+    ))
+    check(mixed.due(today, limit = 2).map { it.id } == listOf("late", "a"))
+    check(mixed.due(today, overdueOnly = true).map { it.id } == listOf("late"))
+    check(mixed.dueToday(today, limit = 1).map { it.id } == listOf("a"))
+    check(mixed.stats(today) == DeckStats(4, 3, 3, 1, Int.MAX_VALUE, today.minusDays(2)))
+
     val unicode = StudyDeck()
     val intact = unicode.add("unicode", "O que estudar hoje? 📚", "Uma seção 🚀", today)
     val beforeUnicode = DeckStore.render(unicode)
