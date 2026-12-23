@@ -28,6 +28,7 @@ flowchart TD
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
   class START,CLI,STORE,DECK,ALGO card;
   style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+  linkStyle default stroke:#51466e,stroke-width:2px
 ```
 
 Código e exemplos: [`Main.kt`](Main.kt) · [`DeckCli.kt`](DeckCli.kt) · [`Deck.kt`](Deck.kt).
@@ -82,7 +83,7 @@ conta dois cartões e uma revisão acumulada. Ao final, resta só
 Nos demais exemplos do guia, troque `baralho.local.tsv` pelo caminho
 do seu baralho ou reutilize `"$demo_deck"` para continuar no teste.
 
-Em `search`, pesquisar `ORACAO` encontra “oração” na pergunta ou na resposta.
+Em `search`, pesquisar `ORACAO` encontra “oração” na pergunta ou na resposta. Use `search ORACAO --count-only` para receber somente a quantidade de cartões correspondentes, sem perguntas, respostas ou IDs, mantendo o baralho intacto. Campos numéricos, datas e textos codificados em Base64/UTF-8 malformados no arquivo indicam a linha e o campo, sem repetir seu valor.
 A saída mantém a grafia original e não imprime a resposta. A busca pelo
 identificador continua sem distinguir caixa e não remove acentos da consulta.
 Veja os [critérios](docs/SPEC-BUSCA-ACENTOS.md).
@@ -162,6 +163,11 @@ java -jar app.jar --self-test
 ```
 
 ## Privacidade e limites
+
+A [arquitetura implementada](ARQUITETURA.md) explica o algoritmo, o TSV e o
+bloqueio de gravação. O projeto atual é uma CLI JVM, sem interface Android,
+Jetpack Compose ou Room.
+
 
 O arquivo `baralho.local.tsv` contém suas perguntas, respostas e histórico de estudo. **Não é criptografado**, não deve ser publicado num repositório público e não é sincronizado com serviços externos. O limite do protótipo é **2.500 cartões**, com no máximo **1 MB** por baralho.
 

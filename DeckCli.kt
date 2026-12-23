@@ -8,7 +8,7 @@ Comandos de estudo em Kotlin:
   java -jar app.jar --deck ARQUIVO review ID NOTA AAAA-MM-DD [--if-review-count N]
   java -jar app.jar --deck ARQUIVO due AAAA-MM-DD [LIMITE] [--overdue-only|--today-only] [--tsv|--count-only]
   java -jar app.jar --deck ARQUIVO plan AAAA-MM-DD [DIAS] [--tsv] [--skip-empty] [--summary-only]
-  java -jar app.jar --deck ARQUIVO search "TERMO"
+  java -jar app.jar --deck ARQUIVO search "TERMO" [--count-only]
   java -jar app.jar --deck ARQUIVO stats AAAA-MM-DD [--json]
   java -jar app.jar --deck ARQUIVO show ID [--question-only]
   java -jar app.jar --deck ARQUIVO list
@@ -153,8 +153,14 @@ fun runDeckCli(args: List<String>) {
             forecast.forEach { println("${it.day} | revisões=${it.count}") }
         }
         "search" -> {
-            required(1)
+            require(values.size == 1 || (values.size == 2 && values[1] == "--count-only")) {
+                "Uso: search TERMO [--count-only]"
+            }
             val matches = deck.search(values[0])
+            if (values.size == 2) {
+                println(matches.size)
+                return
+            }
             println("Encontrados: " + matches.size)
             matches.forEach(::showSummary)
         }

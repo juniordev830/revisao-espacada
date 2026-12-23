@@ -1,50 +1,36 @@
-# Arquitetura proposta — Revisão Espaçada
+# Arquitetura implementada — Revisão Espaçada
 
-## Objetivo
+## Objetivo e stack atual
+CLI Kotlin 2.1.0/JDK 17 para criar e estudar cartões locais, calcular próximas
+revisões e simular o algoritmo. Jetpack Compose e Room foram considerados
+para uma futura interface móvel; não estão implementados.
 
-Cartões de estudo com revisão baseada no histórico de respostas.
-
-## Escolha técnica
-
-Aplicação Android de cartões com agendamento testável e histórico de respostas.
-
-Stack proposta: Kotlin, Jetpack Compose e Room.
-
-## Conceitos de domínio a detalhar
-
-- Cartão
-- Coleção
-- Revisão
-
-## Responsabilidades
-
-| Camada | Responsabilidade |
+| Componente | Responsabilidade |
 | --- | --- |
-| Entrada e interface | Receber dados, mostrar validações e apresentar o resultado |
-| Casos de uso | Coordenar cada operação do escopo inicial |
-| Domínio | Definir regras, invariantes e transformações sem depender da interface |
-| Adaptadores | Isolar arquivos, persistência e serviços externos quando forem adicionados |
+| [Main.kt](Main.kt) | Algoritmo de revisão, simulação e entrada original |
+| [Deck.kt](Deck.kt) | Cartões, regras de domínio, busca, agenda, estatísticas e persistência |
+| [DeckCli.kt](DeckCli.kt) | Comandos de baralho e formatação das consultas |
+| [DeckTests.kt](DeckTests.kt) e [tests](tests) | Testes de domínio, CLI, persistência e gravação concorrente |
 
-A estrutura de código será ajustada às convenções de Kotlin; estas camadas descrevem responsabilidades e não impõem uma quantidade fixa de pastas.
+O [mapa do README](README.md#mapa-de-arquitetura) representa a estrutura.
 
-## Entregas por etapas
+## Persistência e regras
+Um TSV versionado `GX_STUDY_DECK_V1` armazena ID, pergunta, resposta, intervalo,
+sequência, facilidade, próxima data, contagem e última revisão. Base64 URL-safe
+preserva texto multilinha, mas não é criptografia. A revisão calcula a próxima
+data a partir do estado e da nota 0–5; menos de 3 reinicia a sequência.
+Baralhos aceitam até 2.500 cartões e 1 MB. A soma das revisões em estatísticas
+é limitada a Int.MAX_VALUE, conforme o contrato atual do modelo.
 
-1. Escrever um cenário de uso com entrada e resultado esperado.
-2. Implementar a menor operação útil e tratar entrada inválida.
-3. Concluir os demais itens do escopo inicial.
-4. Adicionar persistência ou integração somente onde o fluxo precisar.
-5. Registrar instalação, execução, validação e limitações.
+## Integridade
+Comandos de escrita usam o arquivo lateral `*.gx-deck.lock` para serializar
+processos cooperantes e gravação temporária com substituição atômica quando
+suportada pelo sistema de arquivos. Uma falha na validação impede gravação.
+O guardião opcional de contagem detecta uma revisão interveniente.
+Consultas não alteram o arquivo. Não há coordenação distribuída, sincronização
+remota, autenticação ou criptografia; não publique baralhos pessoais.
 
-## Escopo funcional
-
-- [ ] Criar cartões e coleções
-- [ ] Agendar próxima revisão
-- [ ] Consultar acertos e cartões pendentes
-
-## Dados e integrações
-
-Não há serviços externos conectados nem dados reais neste pacote. Exemplos devem ser fictícios. Projetos que consultarem fontes públicas devem registrar a fonte, a data e as condições de uso junto dos dados importados.
-
-## Estado de validação
-
-A especificação foi preparada. Compilação e testes da aplicação ainda não se aplicam porque o código não foi implementado.
+## Validação
+Compile com `kotlinc Main.kt Deck.kt DeckCli.kt DeckTests.kt -include-runtime -d app.jar`.
+Execute `java -jar app.jar --self-test` e os quatro scripts Python em
+`tests/`. O CI repete esses cenários e os comandos legados.
