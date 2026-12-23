@@ -33,7 +33,49 @@ def main():
         assert call("search", "ε") == "Encontrados: 0\n"
         assert "grego |" in call("search", "έ")
         assert call("search", "").startswith("Encontrados: 4\n")
+        assert call("search", "ORACAO", "--count-only") == "2\n"
+        assert call("search", "inexistente", "--count-only") == "0\n"
+        assert call("search", "", "--count-only") == "4\n"
+        for flags in [("--bogus",), ("--count-only", "--count-only")]:
+            invalid = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck), "search", "ORACAO", *flags],
+                text=True, capture_output=True, timeout=10,
+            )
+            assert invalid.returncode == 2 and not invalid.stdout
         assert deck.read_bytes() == original
+
+        # Real malformed persisted card: reports field and line only, never the data.
+        rows = original.decode().splitlines()
+        for column, field in ((3, "intervalo"), (4, "sequência"), (5, "facilidade"),
+                              (6, "próxima revisão"), (7, "contagem"), (8, "última revisão")):
+            fields = rows[1].split("\t")
+            fields[column] = "DADO_RESERVADO_TESTE"
+            broken = ("\n".join([rows[0], "\t".join(fields), *rows[2:]]) + "\n").encode()
+            deck.write_bytes(broken)
+            result = subprocess.run(
+                ["java", "-jar", "app.jar", "--deck", str(deck), "search", "", "--count-only"],
+                capture_output=True, text=True, encoding="utf-8", timeout=10,
+            )
+            assert result.returncode == 2 and not result.stdout
+            assert "DADO_RESERVADO_TESTE" not in result.stderr, result.stderr
+            assert "Linha 2" in result.stderr and field in result.stderr, result.stderr
+            assert deck.read_bytes() == broken
+        for column, field in ((1, "pergunta"), (2, "resposta")):
+            for malformed in ("DADO%PRIVADO", "_w"):
+                fields = rows[1].split("\t")
+                fields[column] = malformed
+                broken = ("\n".join([rows[0], "\t".join(fields), *rows[2:]]) + "\n").encode()
+                deck.write_bytes(broken)
+                for args in (("search", "", "--count-only"), ("remove", "pergunta")):
+                    result = subprocess.run(
+                        ["java", "-jar", "app.jar", "--deck", str(deck), *args],
+                        capture_output=True, text=True, encoding="utf-8", timeout=10,
+                    )
+                    assert result.returncode == 2 and not result.stdout
+                    assert "Linha 2" in result.stderr and field in result.stderr, result.stderr
+                    assert malformed not in result.stderr
+                    assert deck.read_bytes() == broken
+        deck.write_bytes(original)
     print("CLI: busca, acentos latinos e baralho intacto verificados")
 
 

@@ -273,18 +273,34 @@ object DeckStore {
             }
             val fields = line.split('\t')
             require(fields.size == 9) { "Registro de cartão malformado" }
+            val lineNumber = index + 2
+            fun <T : Any> field(value: T?, name: String): T =
+                requireNotNull(value) { "Linha $lineNumber: $name inválido" }
+            fun date(value: String, name: String): LocalDate =
+                try { LocalDate.parse(value) }
+                catch (_: java.time.format.DateTimeParseException) {
+                    throw IllegalArgumentException("Linha $lineNumber: $name inválido")
+                }
+            fun text(value: String, name: String): String =
+                try { decode(value) }
+                catch (_: IllegalArgumentException) {
+                    throw IllegalArgumentException("Linha $lineNumber: $name inválida")
+                }
+                catch (_: java.nio.charset.CharacterCodingException) {
+                    throw IllegalArgumentException("Linha $lineNumber: $name inválida")
+                }
             val item = StudyItem(
-                id = fields[0], question = decode(fields[1]),
-                answer = decode(fields[2]),
+                id = fields[0], question = text(fields[1], "pergunta"),
+                answer = text(fields[2], "resposta"),
                 card = Card(
-                    interval = fields[3].toLong(),
-                    streak = fields[4].toInt(),
-                    ease = fields[5].toDouble()
+                    interval = field(fields[3].toLongOrNull(), "intervalo"),
+                    streak = field(fields[4].toIntOrNull(), "sequência"),
+                    ease = field(fields[5].toDoubleOrNull(), "facilidade")
                 ),
-                dueOn = LocalDate.parse(fields[6]),
-                reviewCount = fields[7].toInt(),
+                dueOn = date(fields[6], "próxima revisão"),
+                reviewCount = field(fields[7].toIntOrNull(), "contagem"),
                 lastReviewedOn = if (fields[8] == "-") null
-                    else LocalDate.parse(fields[8])
+                    else date(fields[8], "última revisão")
             )
             StudyDeck.validate(item)
             items += item
