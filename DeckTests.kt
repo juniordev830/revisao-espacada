@@ -118,6 +118,10 @@ fun runDeckTests() {
 
     failure { deck.add("invalid-control", "Pergunta\u0001X", "Resposta", today) }
     failure { deck.add("invalid-del", "Pergunta", "Resposta\u007F", today) }
+    for (control in listOf('\u0085', '\u009B', '\u009D')) {
+        failure { deck.add("invalid-c1", "Pergunta${control}X", "Resposta", today) }
+        failure { deck.add("invalid-c1", "Pergunta", "Resposta${control}", today) }
+    }
     check(deck.all().none { it.id.startsWith("invalid-") })
 
     // Study text may contain tabs, newlines and Unicode; serialization preserves all.

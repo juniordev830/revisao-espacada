@@ -15,7 +15,7 @@ flowchart TD
   subgraph APP["Componentes do projeto"]
     START("Entrada e simulação<br/>Main.kt")
     CLI("Comandos do baralho<br/>DeckCli.kt")
-    STORE("Leitura e gravação do TSV<br/>Deck.kt · DeckStore")
+    STORE("Leitura validada e gravação do TSV<br/>Deck.kt · DeckStore")
     DECK("Cartões e plano de estudo<br/>Deck.kt · StudyDeck")
     ALGO("Cálculo da próxima revisão<br/>Main.kt · review")
     START -->|"encaminha a opção baralho"| CLI
@@ -175,7 +175,7 @@ A nova ferramenta de terminal não inclui interface gráfica, notificações, co
 
 ## Licença
 
-Ainda não definida.
+Ainda não definida. A disponibilidade pública do código não concede autorização de redistribuição comercial. O pacote destina-se à validação privada pelo mantenedor.
 
 ## Planejamento de revisões para os próximos dias
 
@@ -225,10 +225,31 @@ A simulação começa com um cartão novo. Cada nota é aplicada na próxima dat
 
 Aceita entre 1 e 1000 notas inteiras de 0 a 5. Uma nota abaixo de 3 reinicia a sequência de acertos. `simulate(initial, grades, start)` permite escolher o estado inicial pela biblioteca, sem modificar o cartão recebido. O comando original para uma única revisão continua funcionando. A simulação mantém o baralho intacto e seus resultados servem para comparar sequências de notas.
 
-Perguntas e respostas podem conter acentos, tabulações e quebras de linha, mas não caracteres de controle como `ESC` ou `DEL`, evitando que cartões forjem comandos de terminal. Ao restaurar TSV, linhas vazias no meio do arquivo são interpretadas como dados corrompidos; somente a quebra final normal é aceita.
+Perguntas e respostas podem conter acentos, tabulações e quebras de linha, mas não outros controles ISO C0/C1 (inclusive `ESC`, `DEL` e U+009B). Mensagens de erro exibem controles literalmente como escapes Unicode, sem executá-los no terminal. Ao restaurar TSV, linhas vazias no meio do arquivo são interpretadas como dados corrompidos; somente a quebra final normal é aceita.
 
 ## Código e roteiro de estudo
 
 Como manter uma revisão com nota baixa consistente com o reinício da sequência e o cálculo da próxima data? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Pacote fonte local — 0.1.0
+
+Com Kotlin 2.1.0, JDK 17+, Python 3 e Bash, execute:
+
+```sh
+python3 tools/package_source.py
+bash tools/verify_source.sh
+```
+
+O ZIP versionado contém apenas arquivos explícitos de código, documentação e
+testes. Não inclui baralhos, JAR, dependências instaladas nem credenciais;
+não substitui um arquivo existente. A verificação compara duas gerações,
+extrai em diretório temporário e recompila e testa a CLI. Para reverter,
+reconstrua a versão anterior em um checkout separado e preserve o TSV
+original. Não há alteração do formato TSV. Consulte o [histórico](CHANGELOG.md).
+
+A gravação concorrente só é coordenada entre usuários do mesmo mecanismo de
+bloqueio, no disco local. Use diretório privado confiável, faça backup antes
+de trocar versões e não compartilhe um baralho com processos que ignorem o
+bloqueio. O arquivo contém texto codificado, não criptografado.
