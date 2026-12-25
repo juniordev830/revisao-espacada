@@ -53,3 +53,8 @@ jobs:
 
       - name: Verificar confirmação de revisão pela contagem
         run: python3 tests/review_guard_cli.py
+
+      - name: Verificar controles de terminal e pacote fonte
+        run: |
+          python3 tests/control_cli.py
+          bash tools/verify_source.sh /tmp/kotlin-tools/kotlinc/bin/kotlinc

@@ -13,3 +13,6 @@ vendor/
 node_modules/
 *.log
 *.gx-deck.lock
+
+dist/
+__pycache__/

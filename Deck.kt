@@ -198,8 +198,7 @@ class StudyDeck(initial: Collection<StudyItem> = emptyList()) {
             }
             // Allow human-readable multiline study cards, but no terminal control escapes.
             fun safeText(text: String): Boolean = text.none { char ->
-                (char.code < 32 && char != '\n' && char != '\t' && char != '\r') ||
-                    char.code == 127
+                char.isISOControl() && char != '\n' && char != '\t' && char != '\r'
             }
             require(safeText(item.question) && safeText(item.answer)) {
                 "Caracteres inválidos"

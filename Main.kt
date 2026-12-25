@@ -62,6 +62,14 @@ fun main(args: Array<String>) {
         require(args.size == 5) { "Uso: java -jar app.jar DATA NOTA INTERVALO SEQUENCIA FACILIDADE" }
         val result=review(Card(args[2].toLong(),args[3].toInt(),args[4].toDouble()),args[1].toInt(),LocalDate.parse(args[0]))
         println("proxima=${result.next}\tintervalo=${result.card.interval}\tsequencia=${result.card.streak}\tfacilidade=${result.card.ease}")
-    } catch(e:Exception) { System.err.println("Erro: ${e.message}"); kotlin.system.exitProcess(2) }
+    } catch (e: Exception) {
+        // Exception messages may embed caller-controlled arguments or file paths.
+        // Render all ISO controls literally to keep diagnostics on one safe line.
+        val message = (e.message ?: "Falha de execução").map { char ->
+            if (char.isISOControl()) "\\u" + char.code.toString(16).padStart(4, '0') else char.toString()
+        }.joinToString("")
+        System.err.println("Erro: $message")
+        kotlin.system.exitProcess(2)
+    }
 }
 
